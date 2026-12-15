@@ -52,7 +52,7 @@ def build(tl, path):
         if kind == 'e': return s['start'] + s['ce'][i] + dt
     P = lambda x, a, v=1.0: place(buf, x, a, v)
     for s in tl['scenes']:
-        if s['id'] != 'hook': P(whoosh(0.28), s['start'] - 0.06, 0.25)
+        if s['id'] not in ('hook', 'coment'): P(whoosh(0.28), s['start'] - 0.06, 0.25)
     P(ring(1.3), 0.0, 0.8); P(hit(), 0.0, 1.0); P(boom(), 0.05, 0.45)
     P(scratch(), at('tomada', 'c', 1, -0.05), 0.9); P(tssh(), at('tomada', 'e', 3, 0.1), 0.8); P(pop(), at('tomada', 'c', 2, 0.2), 0.9)
     P(pop(), at('antivirus', 'c', 2, 0.0)); P(whoosh(0.5), at('antivirus', 'c', 3, -0.1), 0.5)
@@ -60,7 +60,8 @@ def build(tl, path):
     P(whoosh(0.7), at('voar', 'c', 0, 0.1), 0.7); P(riser(1.4), at('voar', 'c', 1, -1.4), 0.8); P(hit(), at('voar', 'c', 1, 0.0), 0.9)
     P(ding(), at('voar', 'c', 1, 0.15), 0.9); P(chime(), at('voar', 'c', 2, 0.9), 0.5)
     P(pop(), at('ram', 'c', 1, 0.2)); P(click(), at('ram', 'c', 2, 0.0)); P(honk(), at('ram', 'e', 3, 0.12), 0.9)
-    P(riser(sc['rehook']['ce'][0] + 0.4), sc['rehook']['start'] + 0.1, 0.9)
+    rh = sc['rehook']; z0, z1 = rh['end'] - 0.5, rh['end']      # silêncio seco de 0,5 s antes do corte
+    P(riser(z0 - (rh['start'] + 0.1)), rh['start'] + 0.1, 0.9)
     for i in range(6): P(pop(), at('coment', 's', 0.1 + i * 0.55), 0.6)
     P(ding(), at('coment', 'e', 1, 0.2), 0.8)
     s8 = sc['aviao']; dur = s8['ct'][6] - s8['ct'][1]
@@ -76,4 +77,4 @@ def build(tl, path):
     buf = np.clip(buf, -1, 1)
     with wave.open(path, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((buf * 32767).astype(np.int16).tobytes())
-    return sc['conta']['start'] + sc['conta']['ct'][4], sc['loop']['start']
+    return sc['conta']['start'] + sc['conta']['ct'][4], sc['loop']['start'], z0, z1

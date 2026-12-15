@@ -42,7 +42,7 @@ def hook(c, f, t, S):
         p = pop(t, S['ct'][1])
         orect(c, 120, 360, 330, 430, CY, 4, 10, fill=(8, 12, 24))
         txt(c, 225, 395, 'SEG 08:00', 34 * p, fill=CY)
-    title(f, 'PC EXPLODIU?!', t, 0.0, color=YE, shake=4 * max(0, 1 - t / 1.4))
+    title(f, 'PC EXPLODIU?!', t, -0.3, color=YE, shake=4 * max(0, 1 - t / 1.4))
 
 # ------------------------------------------------------------------ 2 · tomada
 def tomada(c, f, t, S):

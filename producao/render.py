@@ -10,7 +10,7 @@ from desenho import *
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.path.join(HERE, 'work')
 CAMS = {
- 'hook': [(480, 600, 1.3), (300, 620, 1.0), (470, 640, 1.18)],
+ 'hook': [(370, 610, 1.08), (300, 620, 1.0), (390, 630, 1.05)],
  'tomada': [(300, 640, 1.0), (360, 640, 1.08), (335, 740, 1.6), (610, 640, 1.35)],
  'antivirus': [(360, 640, 1.0), (580, 700, 1.3), (360, 560, 1.15), (360, 500, 1.35), (360, 560, 1.1)],
  'voar': [(360, 600, 1.1), (360, 560, 1.0), (560, 680, 1.25)],
@@ -76,11 +76,11 @@ def fr_bytes(k): return frame(k / FPS).tobytes()
 FPS = 30
 
 def mix(total, silent, out, swell):
-    sfx_path = os.path.join(WORK, 'sfx.wav'); a0, a1 = sfx.build(TL, sfx_path)
+    sfx_path = os.path.join(WORK, 'sfx.wav'); a0, a1, z0, z1 = sfx.build(TL, sfx_path)
     music = os.path.join(WORK, 'music.wav'); audio.se.make_music(total + 0.5, music, 104)
     fc = ("[1:a]highpass=f=70,acompressor=threshold=-18dB:ratio=2.5,loudnorm=I=-14:TP=-1.5,aresample=44100,asplit[v][sc];"
           "[2:a]volume=0.55,aresample=44100[sx];"
-          f"[3:a]volume='0.10*(1+1.6*between(t,{a0:.2f},{a1:.2f}))':eval=frame[m];"
+          f"[3:a]volume='0.10*(1+1.6*between(t,{a0:.2f},{a1:.2f}))*(1-between(t,{z0:.3f},{z1:.3f})*clip(min((t-{z0:.3f})*25,({z1:.3f}-t)*25),0,1))':eval=frame[m];"
           "[m][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[duck];"
           "[v][sx][duck]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[a]")
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', silent, '-i', TL['voice'], '-i', sfx_path, '-i', music, '-filter_complex', fc,
