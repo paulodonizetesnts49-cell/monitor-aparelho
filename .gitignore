@@ -33,3 +33,7 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Produção de vídeo: arquivos intermediários
+producao/work/
+__pycache__/
