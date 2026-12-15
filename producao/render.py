@@ -5,29 +5,29 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import audio, sfx, cenas
-from desenho import *
+import audio, sfx, cenas2 as cenas
+from estilo import *
+from desenho import Cv
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.path.join(HERE, 'work')
 CAMS = {
- 'hook': [(370, 610, 1.08), (300, 620, 1.0), (390, 630, 1.05)],
- 'tomada': [(300, 640, 1.0), (360, 640, 1.08), (335, 740, 1.6), (610, 640, 1.35)],
- 'antivirus': [(360, 640, 1.0), (580, 700, 1.3), (360, 560, 1.15), (360, 500, 1.35), (360, 560, 1.1)],
- 'voar': [(360, 600, 1.1), (360, 560, 1.0), (560, 680, 1.25)],
- 'ram': [(360, 640, 1.0), (520, 640, 1.25), (200, 640, 1.35), (360, 660, 1.1)],
- 'rehook': [(360, 640, 1.0)],
+ 'hook': [(400, 520, 1.12), (470, 300, 1.6), (380, 540, 1.2)],
+ 'tomada': [(360, 640, 1.0), (360, 600, 1.1), (230, 720, 1.7), (560, 640, 1.35)],
+ 'antivirus': [(360, 640, 1.0), (560, 640, 1.2), (360, 560, 1.15), (360, 540, 1.8), (360, 540, 1.9)],
+ 'voar': [(360, 600, 1.2), (360, 580, 1.1), (560, 620, 1.35)],
+ 'ram': [(360, 640, 1.0), (520, 620, 1.3), (150, 640, 1.35), (360, 600, 1.1)],
+ 'rehook': [(360, 560, 1.25)],
  'coment': [(360, 640, 1.0), (360, 640, 1.0)],
- 'aviao': [(360, 640, 1.0), (500, 600, 1.15), (360, 520, 1.35), (360, 640, 1.1), (520, 640, 1.3), (100, 560, 1.4), (360, 600, 1.0)],
- 'limpa': [(300, 600, 1.15), (100, 560, 1.3), (360, 380, 1.2), (360, 640, 1.0)],
- 'conta': [(500, 640, 1.2), (520, 580, 1.35), (250, 640, 1.2), (250, 620, 1.25), (250, 600, 1.1)],
- 'loop': [(360, 640, 1.0), (300, 640, 1.1), (400, 640, 1.15)],
+ 'aviao': [(360, 640, 1.0), (480, 560, 1.15), (360, 640, 1.5), (360, 640, 1.25), (520, 640, 1.3), (620, 540, 1.5), (360, 640, 1.0)],
+ 'limpa': [(300, 660, 1.3), (520, 620, 1.4), (360, 420, 1.2), (360, 640, 1.0)],
+ 'conta': [(500, 640, 1.2), (520, 560, 1.35), (200, 640, 1.25), (200, 620, 1.3), (200, 560, 1.2)],
+ 'loop': [(380, 540, 1.1), (380, 540, 1.2), (440, 400, 1.2)],
 }
 FN = {s: getattr(cenas, s) for s in CAMS}
 
 TL = json.load(open(os.path.join(WORK, 'timeline.json')))
 for s in TL['scenes']: s['dur'] = s['end'] - s['start']
-BGIMG = make_bg()
-CAPY = 945
+CAPY = 1085
 
 def scene_at(T):
     last = 0
@@ -42,7 +42,7 @@ def camera(S, t):
     p = ease((t - S['ct'][k]) / 0.2) if k > 0 else 1.0
     cx, cy, z = [lerp(a, b, p) for a, b in zip(prev, cur)]
     z *= 1 + 0.035 * clamp(t / S['dur'])                    # empurrão lento
-    z *= 1 + 0.10 * (1 - ease(t / 0.22))                    # corte com zoom-in no início
+    z *= 1 + 0.06 * (1 - ease(t / 0.22))                    # corte com leve zoom-in no início
     return cx, cy, z
 
 def shake(S, t):
@@ -55,21 +55,24 @@ def shake(S, t):
 def frame(T):
     T = min(T, TL['total'] - 1e-3)
     S = TL['scenes'][scene_at(T)]; t = T - S['start']
-    im = BGIMG.copy(); cx, cy, z = camera(S, t); sx, sy = shake(S, t)
+    im = Image.new('RGB', (W * SS, H * SS), WALL); cx, cy, z = camera(S, t); sx, sy = shake(S, t)
     c = Cv(im, (cx, cy, z), (sx, sy))
     ft = Image.new('RGBA', im.size, (0, 0, 0, 0)); f = Cv(ft)
     FN[S['id']](c, f, t, S)
-    # legenda palavra por palavra (cliente em amarelo)
+    tagline = S['id'] == 'conta' and t >= S['ct'][4]
     cur = None
-    for a, b, w, who in TL['words']:
-        if a <= T < b + 0.07: cur = (a, b, w, who)
-    if cur:
-        a, b, w, who = cur; sz = 78 * (0.82 + 0.18 * ease((T - a) / 0.09))
-        while f.tw(w, sz) > 640: sz -= 4
-        f.text(360, CAPY, w, sz, fill=YE if who == 'c' else WH, stroke=11)
+    for a_, b_, w_, who in TL['words']:
+        if a_ <= T < b_ + 0.07: cur = (a_, b_, w_, who)
+    if tagline:
+        for yy, text, col, base in ((975, 'Não paga por apertar,', (255, 255, 255), 62), (1050, 'paga por saber qual apertar.', (255, 222, 40), 54)):
+            sz = base * (0.9 + 0.1 * ease((t - S['ct'][4]) / 0.2))
+            while f.tw(text, sz) > 640: sz -= 2
+            f.text(360, yy, text, sz, fill=col, stroke=8, sf=(0, 0, 0))
+    elif cur:
+        a_, b_, w_, who = cur; sz = 85 * (0.85 + 0.15 * ease((T - a_) / 0.09))
+        while f.tw(w_, sz) > 650: sz -= 4
+        f.text(360, CAPY, w_, sz, fill=(255, 222, 40) if who == 'c' else (255, 255, 255), stroke=8, sf=(0, 0, 0))
     im = im.convert('RGBA'); im.alpha_composite(ft)
-    if S['id'] != 'hook' and t < 0.12:
-        ov = Image.new('RGBA', im.size, (230, 245, 255, int(110 * (1 - t / 0.12)))); im.alpha_composite(ov)
     return im.convert('RGB').reduce(SS)
 
 def fr_bytes(k): return frame(k / FPS).tobytes()
