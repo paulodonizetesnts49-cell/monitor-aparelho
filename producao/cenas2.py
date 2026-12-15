@@ -175,12 +175,15 @@ def voar(c, f, t, S):
             c.line([(xx, yy), (xx + ln, yy)], fill=(255, 255, 255, 140), w=4)
     happy = k >= 2
     person(c, 95, FY, 1.15, 'lucas', arms=((-10, 10), (150, 170)) if happy else ((-10, 10), (10, -10)), mouth='smile', look=(.7, 0), eyes='closed' if False else 'open', t=t)
-    person(c, 610, FY, 1.15, 'carla', arms=((-70, -130), (70, 130)) if happy else ((-8, 8), (8, -8)), mouth='laugh' if happy else 'worry', eyes='open', sweat=not happy, look=(-.6, 0), t=t)
-    if happy:   # lágrimas de emoção
+    pc = person(c, 610, FY, 1.15, 'carla', arms=((-70, -130), (70, 130)) if happy else ((-8, 8), (8, -8)), mouth='laugh' if happy else 'worry', eyes='open', sweat=not happy, look=(-.6, 0), t=t)
+    if happy:   # lágrimas de emoção: nascem nos olhos e escorrem pelo rosto
+        hx, hy = pc['head']; hr = pc['hr']; sc = hr / 50
         for sg in (-1, 1):
+            ex, ey = hx + sg * hr * .38, hy + hr * .02 + 12 * sc
             for j in range(3):
-                p = (t * 2 + j / 3) % 1.0
-                c.poly([(610 + sg * 22 + sg * p * 14, 520 + p * 60 - 10), (610 + sg * 22 + sg * p * 14 + 7, 520 + p * 60 + 4), (610 + sg * 22 + sg * p * 14, 520 + p * 60 + 12), (610 + sg * 22 + sg * p * 14 - 7, 520 + p * 60 + 4)], fill=WATER, out=OUT, w=2)
+                p = (t * 1.8 + j / 3 + (0.17 if sg > 0 else 0)) % 1.0
+                px = ex + sg * (4 + p * 14) * sc; py = ey + p * 62 * sc; r = (1 - .35 * p) * sc
+                c.poly([(px, py - 11 * r), (px + 7 * r, py + 3 * r), (px, py + 10 * r), (px - 7 * r, py + 3 * r)], fill=WATER, out=OUT, w=2)
     if k >= 1: chip(f, 360, 150, 'VOLTOU A VOAR', pop=pop(t, S['ct'][1]), sz=40)
 
 # ------------------------------------------------------------------ 5 · RAM
