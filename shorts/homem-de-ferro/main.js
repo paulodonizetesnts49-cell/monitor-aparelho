@@ -39,7 +39,7 @@ const hring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.08,6,48),new THREE.MeshB
 
 // ---------------- heroi ----------------
 const LOOK={eyeStyle:'round',skin:'#f0c39a',hair:'short',hairCol:'#3a2416',mustache:'#4a2e1a',browCol:'#2a1a10',
-  tunic:'#3c4350',trim:'#ff7a1a',belt:'#1b1f27',suit:'#7a8496',suitTrim:'#ff7a1a',helm:true,beardFace:'#4a2e1a',scale:1.0};
+  tunic:'#3c4350',trim:'#ff7a1a',belt:'#1b1f27',suit:'#1f5fc4',suitTrim:'#f5c518',helm:true,beardFace:'#4a2e1a',scale:1.0};
 const hero=makeChar(LOOK);scene.add(hero.root);hero.root.rotation.order='YXZ';
 const thrF=hero.feet.map(f=>{const t=makeThruster();t.position.y=-.03;f.add(t);return t});
 const thrH=hero.arms.map(a=>{const t=makeThruster();t.position.y=-.05;a.hand.add(t);return t});
@@ -49,7 +49,7 @@ const trail=[];for(let i=0;i<18;i++){const s=new THREE.Sprite(new THREE.SpriteMa
 const puffs=[];for(let i=0;i<16;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft(),color:0xcfd6e0,transparent:true,opacity:0,depthWrite:false}));scene.add(s);puffs.push({s,a:i/16*6.28,v:.5+(i%4)*.25})}
 
 // ---------------- timeline ----------------
-const TLdef={L:[0,4.3,6.9,9.2,12.3,15.3,17.4,21.2,22.9],end:27.2,w:{parabens:1.9,tres:4.9,dois:5.5,um:6.1,freia:9.6,trinta:11,cerebro:13.8}};
+const TLdef={L:[0,4.3,8.2,11.6,15.2,19.2,21.9,26.6,28.5],end:33,char:[2,5,8],cd:[1,.8,1],w:{parabens:1.9,tres:4.9,dois:5.5,daconta:6.1,um:7.3,lindo:9.4,moleza:10.3,freia:12,trinta:13.8,maseu:16.6,cerebro:18}};
 let TL=TLdef,WORDS=[];
 try{TL=await (await fetch('./tl.json?'+Date.now())).json()}catch(e){}
 try{WORDS=await (await fetch('./words.json?'+Date.now())).json()}catch(e){}
@@ -65,6 +65,8 @@ function phaseOf(V){let p=0;for(let i=0;i<L.length;i++)if(V>=L[i])p=i;return p}
 
 // ---------------- estado do heroi ----------------
 const rb=(t,s)=>((t*.9+s*1.37)%2.7)<.13;
+const CD=TL.cd||[1,.8,1];
+const talk=(V,t0,d,m,alt='o')=>V>=t0&&V<t0+d?(Math.floor((V-t0)*8.5)%2?alt:m):m;
 function heroAt(V){
   const ph=phaseOf(V),tq=Math.floor(V*12)/12;
   const S={world:'lab',pos:[0,.16,0],rx:0,ry:0,rz:0,P:{arms:[{ao:.15},{ao:.15}]},F:{eyes:'open',mouth:'smile'},tf:0,th:0,visor:1,flick:Math.sin(V*60)*.5+Math.sin(V*37)};
@@ -78,9 +80,10 @@ function heroAt(V){
     const crouch=ez(seg(V,L[1],W.tres)),go=V>=W.um,u=Math.max(0,V-W.um);
     S.pos=[0,.0+(go?Math.min(2.4,u*6):0),go?-(u*u*55+u*6):0];
     S.rx=go?Math.min(1.35,u*3.5):0;
-    S.P={bob:-.06*crouch*(go?0:1),leanX:.25*crouch*(go?0:1),head:[go?-.6*Math.min(1,u*3):-.1,0,0],arms:[{ao:.35,fw:go?0:-.3,ef:go?0:.3},{ao:.35,fw:go?0:-.3,ef:go?0:.3}]};
-    S.F={eyes:'wide',mouth:go?'shout':'flat',brow:[go?1:-.4,go?0:-.6],look:[0,0]};
-    S.tf=go?1.3:(V>W.dois?.35:0);S.th=0;S.visor=1-ez(seg(V,W.dois-.1,W.dois+.15));
+    const turn=go?0:ez(seg(V,W.dois+.1,W.daconta))*(1-ez(seg(V,W.um-.3,W.um-.05)));
+    S.P={bob:-.06*crouch*(go?0:1),leanX:.25*crouch*(go?0:1)*(1-turn*.6),head:[go?-.6*Math.min(1,u*3):-.1+.1*turn,.95*turn,-.08*turn],arms:[{ao:.35,fw:go?0:-.3,ef:go?0:.3},{ao:.35+.5*turn,fw:go?0:-.3+.9*turn,ef:go?0:.3+1.2*turn}]};
+    S.F=V>=W.daconta-.05&&!go?{eyes:'half',mouth:talk(V,W.daconta,CD[0],'grin','o'),brow:[.7,-.4],look:[.2,0]}:{eyes:'wide',mouth:go?'shout':'flat',brow:[go?1:-.4,go?0:-.6],look:[0,0]};
+    S.tf=go?1.3:(V>W.dois?.35:0);S.th=0;S.visor=1-ez(seg(V,W.um-.28,W.um-.03));
   }else if(ph>=2&&ph<=3){
     S.world='city';S.ry=Math.PI;
     const z=zFly(V),bu=cl((V-TB)/BRK);
@@ -88,7 +91,8 @@ function heroAt(V){
     const br=ez(seg(V,TB-.12,TB+.25));
     S.rx=lerp(1.42,-.35,br);S.rz=Math.sin(V*1.9)*.08*(1-br);
     S.P={head:[lerp(-1.0,.25,br),0,0],arms:[{ao:lerp(.12,.4,br),fw:lerp(0,1.5,br),ef:lerp(0,.1,br)},{ao:lerp(.12,.4,br),fw:lerp(0,1.5,br),ef:lerp(0,.1,br)}]};
-    if(V<TB-.3)S.F={eyes:ph===2&&V>L[2]+1.4?'happy':'open',mouth:ph===2?(V>L[2]+1.4?'laugh':'grin'):'smile',brow:[.6,0],look:[0,-.6]};
+    if(V>=W.moleza&&V<TB-.12)S.F={eyes:'half',mouth:talk(V,W.moleza,CD[1],'smirk','grin'),brow:[.8,-.4],look:[0,0]};
+    else if(V<TB-.3)S.F={eyes:ph===2&&V>L[2]+1.4?'happy':'open',mouth:ph===2?(V>L[2]+1.4?'laugh':'grin'):'smile',brow:[.6,0],look:[0,-.6]};
     else if(V<TB+BRK)S.F={eyes:'wide',mouth:'shout',brow:[1,0],sweat:true,look:[0,-.3]};
     else S.F={eyes:'dizzy',spin:V*9,mouth:'o',brow:[.3,.6],sweat:true};
     S.visor=V<L[2]+1.3?0:(V<L[2]+1.5?ez(seg(V,L[2]+1.3,L[2]+1.5)):1);
@@ -100,7 +104,9 @@ function heroAt(V){
     const c=V>=W.cerebro;
     const wob=c?Math.sin(V*16)*.3*Math.exp(-(V-W.cerebro)*1.2)+Math.sin(V*3)*.08:0;
     S.rx=-.12;S.P={head:[.1+wob*.3,0,wob],lean:wob*.25,arms:[{ao:.5,fw:.2,ef:.3},{ao:.5,fw:.2,ef:.3}]};
-    S.F=ph===5?{eyes:'half',mouth:'flat',brow:[.2,.5],sweat:true,look:[.3,.2]}:c?{eyes:'dizzy',spin:V*10,mouth:'o',brow:[.5,.6]}:{eyes:'open',mouth:'smile',brow:[.4,0],look:[0,0]};
+    const sc=ph===4&&V>=W.maseu&&!c,tr=sc?Math.sin(V*40)*.03:0;
+    if(sc){S.P.head=[.05,0,tr];S.P.arms=[{ao:.9,fw:1.1,eo:.3,ef:1.6},{ao:.9,fw:1.1,eo:.3,ef:1.6}]}
+    S.F=sc?{eyes:'wide',mouth:talk(V,W.maseu,CD[2],'shout','o'),brow:[1,.7],sweat:true,tear:true,look:[0,0]}:ph===5?{eyes:'half',mouth:'flat',brow:[.2,.5],sweat:true,look:[.3,.2]}:c?{eyes:'dizzy',spin:V*10,mouth:'o',brow:[.5,.6]}:{eyes:'open',mouth:'smile',brow:[.4,0],look:[0,0]};
     if(ph===5)S.F=V<L[5]+1?{eyes:'dizzy',spin:V*6,mouth:'flat',brow:[.3,.5],sweat:true}:{eyes:'half',mouth:'smirk',brow:[-.2,-.5],look:[.3,0]};
     S.tf=.65;S.th=0;
   }else if(ph===6){
@@ -137,12 +143,14 @@ function shotAt(V,hp){
     const k=u(W.parabens,L[1]);return cam(LV([1.9,.35,3.4],[1.5,.45,2.7],k),V3(0,1.25,0),46,.0005,lerp(-.04,0,k));
   }
   if(ph===1){
-    if(V<W.um){const k=u(L[1],W.um);return cam(LV([1.6,1.3,2.9],[1.3,1.2,2.4],k),V3(0,1.0,-1.0),46,.0006,.03)}
+    if(V<W.daconta-.05){const k=u(L[1],W.daconta);return cam(LV([1.6,1.3,2.9],[1.3,1.2,2.4],k),V3(0,1.0,-1.0),46,.0006,.03)}
+    if(V<W.um){const k=u(W.daconta-.05,W.um);return cam(LV([-1.05,1.45,-.95],[-.9,1.43,-.8],k),V3(0,1.18,0),40,.0016,-.04)}
     const k=u(W.um,L[2]);return cam(LV([0,1.6,3.5],[0,1.8,4.5],k),V3(H.x,1.8,H.z-4),58,0,0);
   }
   if(ph===2){
     if(V<L[2]+1.3){const k=u(L[2],L[2]+1.3);return cam(H.clone().add(LV([3.0,1.5,-3.6],[2.5,1.3,-3.1],k)),H.clone().add(V3(0,.05,-.8)),44,.0005,.05)}
-    const k=u(L[2]+1.3,L[3]);return cam(H.clone().add(LV([.5,.75,-3.6],[.4,.6,-3.1],k)),H.clone().add(V3(0,.15,-1.1)),46,.0009,-.03);
+    if(V<W.moleza){const k=u(L[2]+1.3,W.moleza);return cam(H.clone().add(LV([.5,.75,-3.6],[.4,.6,-3.1],k)),H.clone().add(V3(0,.15,-1.1)),46,.0009,-.03)}
+    const k=u(W.moleza,L[3]);return cam(H.clone().add(LV([.18,.42,-2.9],[.12,.36,-2.65],k)),H.clone().add(V3(0,.02,-1.25)),40,.0018,.03);
   }
   if(ph===3){
     let r;
@@ -152,7 +160,8 @@ function shotAt(V,hp){
     return r;
   }
   if(ph===4){
-    if(V<W.cerebro){const k=u(L[4],W.cerebro);return cam(H.clone().add(LV([-2.0,.3,-3.4],[-1.6,.35,-2.8],k)),H.clone().add(V3(0,.95,0)),46,.0005,-.03)}
+    if(V>=W.maseu&&V<W.cerebro){const k=u(W.maseu,W.cerebro);return cam(H.clone().add(LV([.45,.95,-1.6],[.35,1.0,-1.35],k)),H.clone().add(V3(0,1.3,0)),40,.0016,-.05)}
+    if(V<W.cerebro){const k=u(L[4],W.maseu);return cam(H.clone().add(LV([-2.0,.3,-3.4],[-1.6,.35,-2.8],k)),H.clone().add(V3(0,.95,0)),46,.0005,-.03)}
     const k=u(W.cerebro,L[5]);return cam(H.clone().add(LV([.15,1.35,-1.25],[.1,1.33,-1.0],k)),H.clone().add(V3(0,1.32,0)),40,.0018,.04);
   }
   if(ph===5){const k=u(L[5],L[6]);return cam(H.clone().add(LV([4,3,-9],[3,2.6,-7.5],k)),H.clone().add(V3(0,.7,0)),40,.0016,0)}
@@ -181,11 +190,11 @@ function buildCaps(){
   const out=[];let cur=[];
   const flush=()=>{if(!cur.length)return;out.push({s:cur[0].s,e:cur[cur.length-1].e,w:cur.slice()});cur=[]};
   ws.forEach((w,i)=>{cur.push(w);const len=cur.map(x=>x.w).join(' ').length,pun=/[.,:;!?]$/.test(w.w),nx=ws[i+1];
-    if(pun||cur.length>=3||len>14||(nx&&nx.s-w.e>.35))flush()});
+    if(pun||cur.length>=3||len>14||(nx&&nx.s-w.e>.35)||(nx&&nx.line!==w.line))flush()});
   flush();
   return out.map((c,i)=>{
     const html=c.w.map(x=>{const t=x.w.replace(/[,:;]/g,'').toUpperCase();return HOT.test(x.w.replace(/[.,:;!?]/g,''))?`<b>${t}</b>`:t}).join(' ');
-    const nx=out[i+1];return [c.s,nx?Math.min(c.e+.35,nx.s):c.e+.35,html];
+    const nx=out[i+1],say=(TL.char||[]).includes(c.w[0].line);return [c.s,nx?Math.min(c.e+.35,nx.s):c.e+.35,say?`“${html}”`:html,say];
   });
 }
 const CAPS=buildCaps();
@@ -193,11 +202,11 @@ const capEl=document.getElementById('cap'),ov=document.getElementById('ov'),flas
 const pop=(V,a,d=.22)=>bk(cl((V-a)/d));
 function dom(V,ph){
   const c=CAPS.find(x=>V>=x[0]&&V<x[1]);
-  if(c){const p=bk((V-c[0])/.12);capEl.innerHTML=c[2];capEl.style.opacity=1;capEl.style.transform=`translate(-50%,-50%) scale(${.78+.22*p})`}else capEl.style.opacity=0;
+  if(c){const p=bk((V-c[0])/.12);capEl.innerHTML=c[2];capEl.classList.toggle('say',!!c[3]);capEl.style.opacity=1;capEl.style.transform=`translate(-50%,-50%) scale(${.78+.22*p})`}else capEl.style.opacity=0;
   let h='';
   if(ph===0&&V>W.parabens+.4){const p=pop(V,W.parabens+.4);const s=Math.max(0,3-Math.floor((V-W.parabens-.4)*1.6));
     h+=`<div class="timer" style="transform:translate(-50%,0) scale(${p})">⏱ 00:0${Math.max(1,s)}</div>`}
-  if(ph===1){[['3',W.tres],['2',W.dois],['1',W.um]].forEach(([n,t],i)=>{const nx=[W.dois,W.um,W.um+.5][i];if(V>=t&&V<nx){const p=pop(V,t,.15);h+=`<div class="count" style="transform:translate(-50%,-50%) scale(${p*(1.25-.25*cl((V-t)/.5))})">${n}</div>`}})}
+  if(ph===1){[['3',W.tres],['2',W.dois],['1',W.um]].forEach(([n,t],i)=>{const nx=[W.dois,W.daconta-.05,W.um+.5][i];if(V>=t&&V<nx){const p=pop(V,t,.15);h+=`<div class="count" style="transform:translate(-50%,-50%) scale(${p*(1.25-.25*cl((V-t)/.5))})">${n}</div>`}})}
   if(ph===2||(ph===3&&V<TB+BRK+.6)){
     const sp=V<TB?500:Math.round(500*(1-cl((V-TB)/BRK)));const p=pop(V,L[2]);
     h+=`<div class="hud" style="left:50%;top:12%;transform:translate(-50%,0) scale(${p})"><small>VELOCIDADE</small>${sp}<span> km/h</span></div>`;
@@ -206,7 +215,8 @@ function dom(V,ph){
   if(ph===3&&V>=W.trinta-.05){const p=pop(V,W.trinta-.05,.25);h+=`<div class="gbig" style="transform:translate(-50%,-50%) scale(${p})">28 G<small>500 → 0 em 0,5 s</small></div>`}
   if(ph===4){
     const p=pop(V,L[4]+.15);h+=`<div class="chip ok" style="left:50%;top:13%;transform:translate(-50%,0) scale(${V<W.cerebro?p:1})">ARMADURA ✔</div>`;
-    if(V>=W.cerebro){const p2=pop(V,W.cerebro);h+=`<div class="chip bad" style="left:50%;top:21%;transform:translate(-50%,0) scale(${p2})">VOCÊ ✖</div>`;
+    if(V>=W.maseu)h+=`<div class="chip bad" style="left:50%;top:21%;transform:translate(-50%,0) scale(${pop(V,W.maseu)})">VOCÊ ✖</div>`;
+    if(V>=W.cerebro){
       h+=`<div class="bonk" style="transform:translate(-50%,-50%) rotate(-10deg) scale(${pop(V,W.cerebro+.05,.18)*(1+.05*Math.sin(V*20))})">BONK!</div>`}
   }
   if(ph===5){

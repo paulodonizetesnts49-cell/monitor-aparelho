@@ -100,6 +100,8 @@ if d6>1.7: sweep(L[6]+1.6,d6-1.6,900,200,.15)
 whoosh(L[7]-.15,.35,.35);blip(L[7]+.02,988,.16,.14);blip(L[7]+.09,1318,.16,.14)
 whoosh(L[8]-.15,.35,.4)
 for k in range(2): blip(D-1.6+k*.5,1200,.1,.05)
+for k in ('daconta','moleza','maseu'): whoosh(W[k]-.15,.3,.3)
+clang(W['um']-.28,.12);clang(L[2]+1.3,.12)
 mix_sfx=mix.copy()
 # ---------- voz ----------
 subprocess.run(['ffmpeg','-y','-v','error','-i','/tmp/voice/narr_24k.wav','-af','highpass=f=75,acompressor=threshold=-21dB:ratio=3:attack=6:release=90:makeup=2,equalizer=f=3200:t=q:w=1.2:g=1.5','-ar','48000','/tmp/voice/narr_48k.wav'],check=True)

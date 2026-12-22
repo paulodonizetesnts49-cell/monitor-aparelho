@@ -40,7 +40,7 @@ def tidy(x,gap_max=.28,thr=-42,lead=.03,tail=.10):
         res=np.concatenate([res,np.zeros(int(gl*SR),np.float32),pieces[k]])
     return res,gaps
 clips=[]
-for i in range(9):
+for i in range(14):
     x=load(f'/tmp/voice/m_{i:02d}.wav');y,g=tidy(x)
     y=y*np.hanning(len(y))**.02
     # fade curtos

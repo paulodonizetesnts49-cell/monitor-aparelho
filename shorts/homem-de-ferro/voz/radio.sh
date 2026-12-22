@@ -1,0 +1,1 @@
+for i in 02 05 08; do ffmpeg -v error -y -i /tmp/voice/t_$i.wav -af "highpass=f=280,lowpass=f=4200,equalizer=f=1800:t=q:w=1:g=4,aecho=0.8:0.5:18:0.25" -ar 24000 -ac 1 /tmp/voice/r_$i.wav && mv /tmp/voice/r_$i.wav /tmp/voice/t_$i.wav; done

@@ -2,7 +2,7 @@ import numpy as np, scipy.io.wavfile as wf, scipy.signal as sg, json, re, unicod
 from faster_whisper import WhisperModel
 SR=24000
 LINES=[l.strip() for l in open('/tmp/voice/roteiro.txt',encoding='utf8') if l.strip()]
-GAPS=[.22,.12,.10,.18,.14,.18,.14,.16]   # depois de cada linha
+GAPS=[.22,.10,.10,.18,.10,.14,.16,.06,.12,.16,.16,.16,.18]   # depois de cada linha
 START=.10
 def norm(w):
     w=unicodedata.normalize('NFD',w.lower());w=''.join(c for c in w if unicodedata.category(c)!='Mn');return re.sub(r'[^a-z0-9]','',w)
@@ -47,13 +47,17 @@ END=starts[-1]+clips[-1]+.25
 audio=audio[:int(END*SR)]
 wf.write('/tmp/voice/narr_24k.wav',SR,(np.clip(audio,-1,1)*32767).astype(np.int16))
 P='/home/user/monitor-aparelho/shorts/homem-de-ferro/'
-json.dump([{'w':w['w'],'s':w['s'],'e':w['e']} for w in words],open(P+'words.json','w'),ensure_ascii=False)
+json.dump([{'w':w['w'],'s':w['s'],'e':w['e'],'line':w['line']} for w in words],open(P+'words.json','w'),ensure_ascii=False)
 def ws(line,key,nth=0):
     c=[w for w in words if w['line']==line and norm(w['w'])==key]
     if len(c)<=nth: raise SystemExit('nao achei '+key)
     return c[nth]['s']
 pre=.06
-TL={'L':[0]+[round(s-pre,3) for s in starts[1:]],'end':round(END,3),
- 'w':{'parabens':ws(0,'parabens'),'tres':ws(1,'tres'),'dois':ws(1,'dois'),'um':ws(1,'um'),'freia':ws(3,'freia'),'trinta':ws(3,'trinta'),'cerebro':ws(4,'cerebro')}}
+st=[round(x-pre,3) for x in starts];st[0]=0
+TL={'L':[st[0],st[1],st[4],st[6],st[7],st[10],st[11],st[12],st[13]],'end':round(END,3),'char':[2,5,8],
+ 'w':{'parabens':ws(0,'parabens'),'tres':ws(1,'tres'),'dois':ws(1,'dois'),'daconta':st[2],'um':starts[3],'lindo':ws(4,'lindo'),'moleza':st[5],
+      'freia':ws(6,'freia'),'trinta':ws(6,'trinta'),'maseu':st[8],'cerebro':ws(9,'cerebro')}}
+TL['cd']=[round(clips[i],3) for i in (2,5,8)]
+TL['w']={k:round(float(v),3) for k,v in TL['w'].items()}
 json.dump(TL,open(P+'tl.json','w'))
 print(TL)
