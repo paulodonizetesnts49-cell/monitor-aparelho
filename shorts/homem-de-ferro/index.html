@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E se você fosse o Homem de Ferro?</title>
+<style>
+:root{--u:1}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;overflow:hidden;background:#000}
+#c{width:100%;height:100%;display:block}
+#cap{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%);font:900 calc(38px*var(--u))/1.05 "Arial Black",Impact,"Helvetica Neue",Arial,sans-serif;color:#fff;text-align:center;white-space:nowrap;letter-spacing:.5px;
+  -webkit-text-stroke:calc(9px*var(--u)) #000;paint-order:stroke fill;text-shadow:0 calc(3px*var(--u)) calc(6px*var(--u)) rgba(0,0,0,.6);opacity:0}
+#cap b{color:#ffd23f;font-weight:900}
+#cap.hot{color:#ffd23f}
+#ov{position:absolute;inset:0;pointer-events:none}
+.haha{position:absolute;font:900 calc(46px*var(--u)) "Arial Black",Impact,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(8px*var(--u)) #1a0f08;paint-order:stroke fill;transform-origin:center;text-shadow:0 calc(5px*var(--u)) 0 #b3401a}
+.loc{position:absolute;left:50%;top:15%;font:900 calc(46px*var(--u)) "Arial Black",Impact,sans-serif;color:#fff;text-align:center;-webkit-text-stroke:calc(9px*var(--u)) #101820;paint-order:stroke fill;line-height:1;letter-spacing:1px}
+.loc small{display:block;font-size:calc(26px*var(--u));color:#ffd23f;margin-bottom:calc(4px*var(--u));letter-spacing:3px}
+.zero{position:absolute;left:50%;top:22%;font:900 calc(150px*var(--u)) "Arial Black",Impact,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(14px*var(--u)) #1a0f08;paint-order:stroke fill;text-shadow:0 calc(8px*var(--u)) 0 #b3401a}
+
+.trig{position:absolute;left:50%;top:15%;background:#ffd23f;color:#111;font:900 calc(34px*var(--u)) "Arial Black",Impact,sans-serif;padding:calc(8px*var(--u)) calc(18px*var(--u));border-radius:calc(14px*var(--u));border:calc(5px*var(--u)) solid #111;box-shadow:0 calc(6px*var(--u)) 0 #111;white-space:nowrap}
+.chip{position:absolute;background:rgba(10,16,40,.82);color:#fff;font:900 calc(24px*var(--u))/1.05 "Arial Black",Impact,sans-serif;padding:calc(7px*var(--u)) calc(14px*var(--u));border-radius:calc(12px*var(--u));border:calc(4px*var(--u)) solid #ffd23f;text-align:center;white-space:nowrap}
+.chip small{font-size:calc(15px*var(--u));color:#ffd23f;letter-spacing:1px}
+.big2{font-size:calc(40px*var(--u));left:50%;background:#ffd23f;color:#111;border-color:#111}
+.big2 small{color:#333}
+.ring{position:absolute;border:calc(6px*var(--u)) solid #ffd23f;border-radius:50%;box-shadow:0 0 calc(16px*var(--u)) rgba(255,210,63,.9)}
+.q{position:absolute;font:900 calc(54px*var(--u)) "Arial Black",Impact,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(8px*var(--u)) #1a0f08;paint-order:stroke fill}
+.ang{position:absolute;font:900 calc(46px*var(--u)) "Arial Black",Impact,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(9px*var(--u)) #1a0f08;paint-order:stroke fill}
+.km{position:absolute;left:50%;top:14%;font:900 calc(74px*var(--u)) "Arial Black",Impact,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(12px*var(--u)) #1a0f08;paint-order:stroke fill;text-shadow:0 calc(7px*var(--u)) 0 #b3401a;white-space:nowrap}
+.km small{font-size:.55em;margin-right:.15em}.km span{font-size:.5em}
+.timer{position:absolute;left:50%;top:12%;background:#e8231f;color:#fff;font:900 calc(44px*var(--u)) "Arial Black",Impact,sans-serif;padding:calc(6px*var(--u)) calc(20px*var(--u));border-radius:calc(14px*var(--u));border:calc(5px*var(--u)) solid #111;box-shadow:0 calc(6px*var(--u)) 0 #111;white-space:nowrap}
+.count{position:absolute;left:50%;top:26%;font:900 calc(220px*var(--u)) "Arial Black",Impact,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(14px*var(--u)) #111;paint-order:stroke fill;text-shadow:0 calc(10px*var(--u)) 0 #b3401a}
+.hud{position:absolute;color:#9fe8ff;font:900 calc(64px*var(--u))/1 "Arial Black",Impact,sans-serif;text-align:center;-webkit-text-stroke:calc(8px*var(--u)) #04121e;paint-order:stroke fill;white-space:nowrap;background:rgba(4,18,30,.55);border:calc(4px*var(--u)) solid #47c8ff;border-radius:calc(16px*var(--u));padding:calc(8px*var(--u)) calc(18px*var(--u))}
+.hud small{display:block;font-size:calc(18px*var(--u));letter-spacing:3px;-webkit-text-stroke:0;color:#47c8ff}.hud span{font-size:.45em}
+.warn{position:absolute;left:50%;top:22%;background:#ff3b30;color:#fff;font:900 calc(32px*var(--u)) "Arial Black",Impact,sans-serif;padding:calc(8px*var(--u)) calc(16px*var(--u));border-radius:calc(12px*var(--u));border:calc(5px*var(--u)) solid #111;white-space:nowrap}
+.warn.fuel{top:12%}
+.gbig{position:absolute;left:50%;top:20%;font:900 calc(150px*var(--u))/1 "Arial Black",Impact,sans-serif;color:#ff3b30;-webkit-text-stroke:calc(14px*var(--u)) #111;paint-order:stroke fill;text-shadow:0 calc(8px*var(--u)) 0 #5a0a08;text-align:center;white-space:nowrap}
+.gbig small{display:block;font-size:calc(28px*var(--u));color:#fff;-webkit-text-stroke:calc(7px*var(--u)) #111;text-shadow:none;margin-top:calc(6px*var(--u))}
+.chip.ok{border-color:#2fd16a;color:#2fd16a;font-size:calc(34px*var(--u))}.chip.bad{border-color:#ff3b30;color:#ff3b30;font-size:calc(34px*var(--u))}
+.bonk{position:absolute;left:66%;top:36%;font:900 calc(70px*var(--u)) "Arial Black",Impact,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(10px*var(--u)) #111;paint-order:stroke fill}
+.bars{position:absolute;left:50%;top:13%;width:86%;background:rgba(10,16,40,.85);border:calc(4px*var(--u)) solid #ffd23f;border-radius:calc(16px*var(--u));padding:calc(12px*var(--u))}
+.bars .row{display:flex;align-items:center;gap:calc(10px*var(--u));margin:calc(8px*var(--u)) 0;color:#fff;font:900 calc(22px*var(--u)) "Arial Black",Impact,sans-serif}
+.bars .row span{width:28%}.bars .row b{width:22%;text-align:right;color:#ffd23f}
+.bars .bar{flex:1;height:calc(26px*var(--u));background:rgba(255,255,255,.15);border-radius:calc(8px*var(--u));overflow:hidden}.bars .bar i{display:block;height:100%}
+.trig small{display:block;font-size:calc(22px*var(--u));text-align:center}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.38) 100%)}
+</style></head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div id="vig"></div><div id="ov"></div><div id="cap"></div><div id="flash"></div></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>
